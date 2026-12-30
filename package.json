@@ -1,6 +1,6 @@
 {
   "name": "@logicsrc/openmcp",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "description": "OpenMCP: an open catalog of MCP relays. A reference catalog server, and a client that speaks REST, MCP and webhooks.",
   "license": "MIT",
   "type": "module",
@@ -53,7 +53,7 @@
   },
   "dependencies": {
     "@hono/node-server": "^2.1.1",
-    "@profullstack/footer": "^0.2.6",
+    "@profullstack/footer": "^0.10.1",
     "hono": "^4.13.7"
   },
   "devDependencies": {

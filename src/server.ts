@@ -35,7 +35,7 @@ import { ringDescriptor } from "./ring-footer.ts";
 import * as openOAuth from "./open-oauth.ts";
 import { robotsTxt, sitemapXml, TEXT_HEADERS, XML_HEADERS } from "./seo.ts";
 
-export const VERSION = "0.4.4";
+export const VERSION = "0.4.5";
 
 /**
  * The installer, served from the package itself so the line on every page,

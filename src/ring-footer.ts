@@ -12,6 +12,8 @@
 import { descriptorResponse, footerHtml, footerHtmlSync } from "@profullstack/footer";
 
 const REFRESH_MS = 15 * 60_000;
+/** Guards against a runaway template only: the launch-directory strip alone is ~130 KB. */
+const MAX_LENGTH = 1_000_000;
 
 interface Entry {
   html: string;
@@ -40,7 +42,7 @@ export function ringFooter(site: string): string {
     current.pending = true;
     footerHtml(options(site))
       .then((html) => {
-        if (typeof html === "string" && html.includes("/ring/profullstack") && html.length < 64_000) current.html = html;
+        if (typeof html === "string" && html.includes("/ring/profullstack") && html.length < MAX_LENGTH) current.html = html;
       })
       .catch(() => {})
       .finally(() => {
