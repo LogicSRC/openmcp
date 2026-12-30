@@ -29,14 +29,15 @@ test("on: the catalog and a hosted relay's page carry the ring and both badges",
     const app = createApp({ store: new Catalog(":memory:"), url: "https://catalog.test", mailer, hosted: [obscuraRelay({ runner: async () => ({ ok: true, output: "", ms: 1 }) })] });
     const page = await (await app.request("/", { headers: html })).text();
     assert.match(page, /rssamplifier\.com\/ring\/profullstack/);
-    assert.match(page, /built\.indie\.pit\.world\/for\.svg\?site=https%3A%2F%2Fcatalog\.test%2F|built\.indie\.pit\.world\/for\.svg\?site=https:\/\/catalog\.test\//);
-    assert.match(page, /pwamart\.com\/for\.svg/);
+    assert.match(page, /built\.indie\.pit\.world\/for\?site=https:\/\/catalog\.test\//);
+    assert.match(page, /pwamart\.com\/for\?site=/);
+    assert.match(page, /pfs-footer__dirs/); // the launch-directory icons
     const ring = await (await app.request("/.well-known/openwebring.json")).json();
     assert.ok(JSON.stringify(ring).includes("profullstack"));
 
     const relay = await (await app.request("https://obscura.catalog.test/", { headers: { ...html, host: "obscura.catalog.test" } })).text();
     assert.match(relay, /<h1>Obscura<\/h1>/);
-    assert.match(relay, /pwamart\.com\/for\.svg/);
+    assert.match(relay, /pwamart\.com\/for\?site=/);
     assert.match(relay, /obscura\.catalog\.test/);
     const json = await (await app.request("https://obscura.catalog.test/", { headers: { host: "obscura.catalog.test" } })).json();
     assert.equal((json as { name: string }).name, "Obscura");
