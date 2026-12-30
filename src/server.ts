@@ -32,9 +32,10 @@ import { createMailer, type Mailer } from "./mail.ts";
 import { clearedSessionCookie, consumeSignInLink, cookieValue, endSession, requestSignInLink, sessionCookie, userForSession, SESSION_COOKIE, type AuthContext, type SessionUser } from "./auth.ts";
 import { directoryPage, linkFailedPage, linkSentPage, mePage, bulkPage, relayPage, signInPage, tagsPage, type PageContext } from "./pages.ts";
 import { ringDescriptor } from "./ring-footer.ts";
+import * as openOAuth from "./open-oauth.ts";
 import { robotsTxt, sitemapXml, TEXT_HEADERS, XML_HEADERS } from "./seo.ts";
 
-export const VERSION = "0.4.3";
+export const VERSION = "0.4.4";
 
 /**
  * The installer, served from the package itself so the line on every page,
@@ -562,6 +563,27 @@ export function createApp(options: ServerOptions): Hono {
   });
 
   // --- MCP ------------------------------------------------------------------
+
+  // Connector screens that insist on OAuth get one that lets everyone in (open-oauth.ts).
+  for (const suffix of ["", "/mcp"]) {
+    app.get(`/.well-known/oauth-protected-resource${suffix}`, () => openOAuth.json(openOAuth.protectedResourceMetadata(url, siteName)));
+    app.get(`/.well-known/oauth-authorization-server${suffix}`, () => openOAuth.json(openOAuth.authorizationServerMetadata(url)));
+  }
+  app.options("/oauth/*", () => openOAuth.preflight());
+  app.get("/oauth/authorize", (c) => {
+    const answer = openOAuth.authorize(new URL(c.req.url).searchParams, url);
+    return "location" in answer ? c.redirect(answer.location, 302) : openOAuth.json(answer.body, answer.status);
+  });
+  app.post("/oauth/register", async (c) => {
+    const meta = await c.req.json().catch(() => null);
+    if (!meta || typeof meta !== "object") return openOAuth.json({ error: "invalid_client_metadata" }, 400);
+    const answer = openOAuth.register(meta as Record<string, unknown>);
+    return openOAuth.json(answer.body, answer.status);
+  });
+  app.post("/oauth/token", async (c) => {
+    const answer = await openOAuth.token(new URLSearchParams(await c.req.text()));
+    return openOAuth.json(answer.body, answer.status);
+  });
 
   app.get("/mcp", (c) => c.json({ ok: false, note: "POST JSON-RPC 2.0 here. No credential needed; the catalog is public.", tools: TOOLS.map((tool) => tool.name) }, 405));
 
